@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VacuPro Mini - De Ultieme Compacte Auto Stofzuiger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00d4ff, #7c3aed);
+            border-radius: 4px;
+        }
+        
+        /* Noise Texture Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Glow Effects */
+        .glow-cyan {
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.4), 0 0 80px rgba(0, 212, 255, 0.2);
+        }
+        .glow-purple {
+            box-shadow: 0 0 40px rgba(124, 58, 237, 0.4), 0 0 80px rgba(124, 58, 237, 0.2);
+        }
+        
+        /* Magnetic Button */
+        .magnetic-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .magnetic-btn:hover::before {
+            left: 100%;
+        }
+        
+        /* Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+        }
+        
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Pulse Glow */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(0, 212, 255, 0.8), 0 0 60px rgba(124, 58, 237, 0.4); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+        
+        /* Particle Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Suction Particles */
+        .suction-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00d4ff;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        /* Feature Card Hover */
+        .feature-card {
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.15);
+        }
+        
+        /* Stats Counter */
+        .stat-number {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Progress Ring */
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+        
+        /* 3D Tilt Card */
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        
+        /* Navigation */
+        .nav-hidden {
+            transform: translateY(-100%);
+        }
+        .nav-visible {
+            transform: translateY(0);
+        }
+        
+        /* Accordion */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .accordion-content.active {
+            max-height: 500px;
+        }
+        
+        /* Review Card Stack */
+        .review-card {
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        /* Price Tag */
+        .price-tag {
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loading-bar {
+            width: 200px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            transition: width 0.3s;
+        }
+        
+        /* Orbit Animation */
+        @keyframes orbit {
+            from { transform: rotate(0deg) translateX(150px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(150px) rotate(-360deg); }
+        }
+        .orbit-item {
+            animation: orbit 20s linear infinite;
+        }
+        
+        /* Text Reveal */
+        .text-reveal {
+            overflow: hidden;
+        }
+        .text-reveal span {
+            display: inline-block;
+            transform: translateY(100%);
+        }
+        
+        /* Cursor Follower */
+        .cursor-follower {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00d4ff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.1s, width 0.3s, height 0.3s;
+            mix-blend-mode: difference;
+        }
+        .cursor-follower.hover {
+            width: 60px;
+            height: 60px;
+            border-color: #7c3aed;
+        }
+        
+        /* Specs Grid */
+        .spec-item {
+            position: relative;
+            overflow: hidden;
+        }
+        .spec-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            transition: width 0.5s;
+        }
+        .spec-item:hover::after {
+            width: 100%;
+        }
+        
+        /* Comparison Table */
+        .comparison-row {
+            transition: background 0.3s;
+        }
+        .comparison-row:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+        
+        /* Buy Button Shine */
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            clip-path: circle(0% at calc(100% - 40px) 40px);
+            transition: clip-path 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .mobile-menu.active {
+            clip-path: circle(150% at calc(100% - 40px) 40px);
+        }
+        
+        /* Hamburger Animation */
+        .hamburger span {
+            transition: all 0.3s;
+        }
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="text-center">
+            <div class="font-display text-2xl font-bold mb-4 gradient-text">VacuPro Mini</div>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Noise Overlay -->
+    <div class="noise-overlay"></div>
+    
+    <!-- Cursor Follower (Desktop Only) -->
+    <div class="cursor-follower hidden lg:block" id="cursorFollower"></div>
+    
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-500 nav-hidden" id="mainNav">
+        <div class="w-full px-6 lg:px-12 py-4 backdrop-blur-xl bg-black/50 border-b border-white/5">
+            <div class="flex items-center justify-between">
+                <a href="#hero" class="font-display text-xl font-bold gradient-text">VacuPro Mini</a>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center gap-8">
+                    <a href="#features" class="text-sm text-gray-400 hover:text-white transition-colors">Features</a>
+                    <a href="#specs" class="text-sm text-gray-400 hover:text-white transition-colors">Specificaties</a>
+                    <a href="#how-it-works" class="text-sm text-gray-400 hover:text-white transition-colors">Hoe het werkt</a>
+                    <a href="#reviews" class="text-sm text-gray-400 hover:text-white transition-colors">Reviews</a>
+                    <a href="#order" class="magnetic-btn px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full text-sm font-semibold hover:scale-105 transition-transform">Bestel Nu</a>
+                </div>
+                
+                <!-- Mobile Hamburger -->
+                <button class="hamburger lg:hidden flex flex-col gap-1.5 p-2" id="hamburger">
+                    <span class="w-6 h-0.5 bg-white block"></span>
+                    <span class="w-6 h-0.5 bg-white block"></span>
+                    <span class="w-6 h-0.5 bg-white block"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu fixed inset-0 bg-black/95 z-40 flex items-center justify-center lg:hidden" id="mobileMenu">
+        <div class="flex flex-col items-center gap-8">
+            <a href="#features" class="text-2xl font-display font-semibold mobile-link">Features</a>
+            <a href="#specs" class="text-2xl font-display font-semibold mobile-link">Specificaties</a>
+            <a href="#how-it-works" class="text-2xl font-display font-semibold mobile-link">Hoe het werkt</a>
+            <a href="#reviews" class="text-2xl font-display font-semibold mobile-link">Reviews</a>
+            <a href="#order" class="magnetic-btn px-8 py-3 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full text-lg font-semibold mobile-link">Bestel Nu</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section relative flex items-center" id="hero">
+        <!-- Background Gradient Orbs -->
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[120px] animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-[120px] animate-pulse" style="animation-delay: 1s;"></div>
+        
+        <div class="w-full px-6 lg:px-12 py-20 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div class="order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 hero-badge opacity-0">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <span class="text-xs text-gray-400">Nieuw & Verbeterd</span>
+                    </div>
+                    
+                    <h1 class="font-display text-5xl lg:text-7xl font-bold leading-tight mb-6">
+                        <span class="text-reveal block"><span class="hero-title">De Toekomst van</span></span>
+                        <span class="text-reveal block"><span class="hero-title gradient-text">Auto Reiniging</span></span>
+                    </h1>
+                    
+                    <p class="text-gray-400 text-lg lg:text-xl mb-8 max-w-lg hero-desc opacity-0">
+                        Ontdek de VacuPro Mini - de meest krachtige, compacte auto stofzuiger ooit gemaakt. Met 15.000Pa zuigkracht en 45 minuten batterijduur.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-4 mb-12 hero-buttons opacity-0">
+                        <a href="#order" class="magnetic-btn pulse-glow px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full font-semibold text-lg hover:scale-105 transition-transform">
+                            Bestel Nu - €49,99
+                        </a>
+                        <a href="#video" class="magnetic-btn px-8 py-4 bg-white/5 border border-white/20 rounded-full font-semibold text-lg hover:bg-white/10 transition-colors flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                            </svg>
+                            Bekijk Video
+                        </a>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="flex gap-8 hero-stats opacity-0">
+                        <div>
+                            <div class="font-display text-3xl font-bold gradient-text">15K</div>
+                            <div class="text-sm text-gray-500">Pa Zuigkracht</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-3xl font-bold gradient-text">45min</div>
+                            <div class="text-sm text-gray-500">Batterij</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-3xl font-bold gradient-text">0.4kg</div>
+                            <div class="text-sm text-gray-500">Gewicht</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Content - Product Image -->
+                <div class="order-1 lg:order-2 relative flex justify-center">
+                    <div class="relative w-full max-w-lg">
+                        <!-- Glow Effect Behind Product -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-r from-cyan-500/30 to-purple-600/30 rounded-full blur-[80px]"></div>
+                        
+                        <!-- Product Image -->
+                        <img src="https://images.unsplash.com/photo-1558317374-a3545eca46f2?w=600&h=600&fit=crop" alt="VacuPro Mini" class="relative z-10 w-full floating hero-product opacity-0" style="filter: drop-shadow(0 0 60px rgba(0,212,255,0.3));">
+                        
+                        <!-- Floating Badges -->
+                        <div class="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-cyan-500 to-purple-600 rounded-2xl flex items-center justify-center transform rotate-12 floating" style="animation-delay: 0.5s;">
+                            <span class="font-display font-bold text-xs text-center">15K<br>Pa</span>
+                        </div>
+                        
+                        <div class="absolute -bottom-4 -left-4 px-4 py-2 bg-white/10 backdrop-blur-xl rounded-full border border-white/20 floating" style="animation-delay: 1s;">
+                            <span class="text-sm font-semibold">USB-C Oplaadbaar</span>
+                        </div>
+                        
+                        <!-- Suction Particles Container -->
+                        <div id="suctionParticles" class="absolute inset-0 pointer-events-none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 scroll-indicator opacity-0">
+            <span class="text-xs text-gray-500">Scroll om te ontdekken</span>
+            <div class="w-6 h-10 border-2 border-white/20 rounded-full flex justify-center pt-2">
+                <div class="w-1.5 h-3 bg-gradient-to-b from-cyan-500 to-purple-600 rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-32 relative" id="features">
+        <div class="w-full px-6 lg:px-12">
+            <!-- Section Header -->
+            <div class="text-center mb-20">
+                <span class="inline-block px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-sm mb-4 feature-label opacity-0">Features</span>
+                <h2 class="font-display text-4xl lg:text-6xl font-bold mb-6 feature-title opacity-0">Waarom VacuPro Mini?</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto feature-desc opacity-0">Ontworpen voor perfectionisten. Gebouwd voor prestatie.</p>
+            </div>
+            
+            <!-- Features Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 feature-card tilt-card opacity-0" data-tilt>
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-cyan-500/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">15.000Pa Zuigkracht</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Krachtiger dan de meeste stofzuigers op het stopcontact. Haalt moeiteloos vuil, kruimels en zelfs vloeistoffen op.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 feature-card tilt-card opacity-0" data-tilt style="animation-delay: 0.1s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">45 Minuten Runtime</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Genoeg voor meerdere schoonmaakbeurten met één lading. Snel opladen via USB-C in slechts 3 uur.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 feature-card tilt-card opacity-0" data-tilt style="animation-delay: 0.2s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500/20 to-pink-500/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">Ultralicht Ontwerp</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Slechts 400 gram - lichter dan een fles water. Comfortabel voor langdurig gebruik zonder vermoeidheid.</p>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="glass-card p-8 feature-card tilt-card opacity-0" data-tilt>
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500/20 to-green-500/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">HEPA Filter</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Vangt 99.97% van stofdeeltjes op, inclusief allergenen. Uitwasbaar en herbruikbaar voor duurzaamheid.</p>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="glass-card p-8 feature-card tilt-card opacity-0" data-tilt style="animation-delay: 0.1s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow-500/20 to-yellow-500/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">LED Verlichting</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Geïntegreerde LED-lampjes verlichten donkere hoekjes onder stoelen en in kofferbakken.</p>
+                </div>
+                
+                <!-- Feature 6 -->
+                <div class="glass-card p-8 feature-card tilt-card opacity-0" data-tilt style="animation-delay: 0.2s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500/20 to-red-500/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">Nat & Droog</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Geschikt voor zowel droog stof als vloeistoffen. Perfect voor onverwachte knoeiboelen in de auto.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Specs Section with Animated Progress Rings -->
+    <section class="py-32 relative overflow-hidden" id="specs">
+        <!-- Background Elements -->
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-cyan-500/5 to-transparent"></div>
+        
+        <div class="w-full px-6 lg:px-12 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- Left - Image -->
+                <div class="relative specs-image opacity-0">
+                    <div class="relative rounded-3xl overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1605518216938-7c31b7b14ad0?w=800&h=600&fit=crop" alt="VacuPro Mini Details" class="w-full rounded-3xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    </div>
+                    
+                    <!-- Floating Spec Cards -->
+                    <div class="absolute -top-6 -right-6 glass-card p-4 floating">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold">120W</div>
+                                <div class="text-xs text-gray-500">Motor Vermogen</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute -bottom-6 -left-6 glass-card p-4 floating" style="animation-delay: 0.5s;">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold">USB-C</div>
+                                <div class="text-xs text-gray-500">Snel Opladen</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right - Specs with Progress Rings -->
+                <div>
+                    <span class="inline-block px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-sm mb-4 specs-label opacity-0">Specificaties</span>
+                    <h2 class="font-display text-4xl lg:text-5xl font-bold mb-8 specs-title opacity-0">Technische<br><span class="gradient-text">Superieure Prestaties</span></h2>
+                    
+                    <div class="space-y-8">
+                        <!-- Spec 1 -->
+                        <div class="spec-item pb-4 opacity-0">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-gray-400">Zuigkracht</span>
+                                <span class="font-display font-bold text-cyan-400">15.000 Pa</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full spec-bar" style="width: 0%" data-width="95%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Spec 2 -->
+                        <div class="spec-item pb-4 opacity-0">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-gray-400">Batterijduur</span>
+                                <span class="font-display font-bold text-purple-400">45 Minuten</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-purple-500 to-pink-600 rounded-full spec-bar" style="width: 0%" data-width="90%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Spec 3 -->
+                        <div class="spec-item pb-4 opacity-0">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-gray-400">Oplaadtijd</span>
+                                <span class="font-display font-bold text-pink-400">3 Uur</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-pink-500 to-red-500 rounded-full spec-bar" style="width: 0%" data-width="75%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Spec 4 -->
+                        <div class="spec-item pb-4 opacity-0">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-gray-400">Gewicht</span>
+                                <span class="font-display font-bold text-green-400">400 Gram</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-green-500 to-cyan-500 rounded-full spec-bar" style="width: 0%" data-width="98%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Spec 5 -->
+                        <div class="spec-item pb-4 opacity-0">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-gray-400">Geluidsniveau</span>
+                                <span class="font-display font-bold text-yellow-400">&lt;70 dB</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full spec-bar" style="width: 0%" data-width="85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Rings -->
+                    <div class="grid grid-cols-3 gap-6 mt-12">
+                        <div class="text-center progress-ring-item opacity-0">
+                            <div class="relative w-20 h-20 mx-auto mb-2">
+                                <svg class="progress-ring w-full h-full" viewBox="0 0 60 60">
+                                    <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+                                    <circle cx="30" cy="30" r="26" fill="none" stroke="url(#gradient1)" stroke-width="4" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="progress-ring-circle"/>
+                                    <defs>
+                                        <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#00d4ff"/>
+                                            <stop offset="100%" stop-color="#7c3aed"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center font-display font-bold text-sm">98%</div>
+                            </div>
+                            <span class="text-xs text-gray-500">Efficiëntie</span>
+                        </div>
+                        
+                        <div class="text-center progress-ring-item opacity-0">
+                            <div class="relative w-20 h-20 mx-auto mb-2">
+                                <svg class="progress-ring w-full h-full" viewBox="0 0 60 60">
+                                    <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+                                    <circle cx="30" cy="30" r="26" fill="none" stroke="url(#gradient2)" stroke-width="4" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="progress-ring-circle"/>
+                                    <defs>
+                                        <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#7c3aed"/>
+                                            <stop offset="100%" stop-color="#f472b6"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center font-display font-bold text-sm">99%</div>
+                            </div>
+                            <span class="text-xs text-gray-500">Filter</span>
+                        </div>
+                        
+                        <div class="text-center progress-ring-item opacity-0">
+                            <div class="relative w-20 h-20 mx-auto mb-2">
+                                <svg class="progress-ring w-full h-full" viewBox="0 0 60 60">
+                                    <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+                                    <circle cx="30" cy="30" r="26" fill="none" stroke="url(#gradient3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="progress-ring-circle"/>
+                                    <defs>
+                                        <linearGradient id="gradient3" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#f472b6"/>
+                                            <stop offset="100%" stop-color="#00d4ff"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center font-display font-bold text-sm">100%</div>
+                            </div>
+                            <span class="text-xs text-gray-500">Draagbaar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-32 relative" id="how-it-works">
+        <div class="w-full px-6 lg:px-12">
+            <div class="text-center mb-20">
+                <span class="inline-block px-4 py-2 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-400 text-sm mb-4 hiw-label opacity-0">Hoe Het Werkt</span>
+                <h2 class="font-display text-4xl lg:text-6xl font-bold mb-6 hiw-title opacity-0">Drie Simpele Stappen</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto hiw-desc opacity-0">Van doos naar schone auto in minder dan 5 minuten.</p>
+            </div>
+            
+            <!-- Steps -->
+            <div class="relative">
+                <!-- Connection Line -->
+                <div class="hidden lg:block absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 transform -translate-y-1/2 opacity-20"></div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Step 1 -->
+                    <div class="relative text-center step-item opacity-0">
+                        <div class="relative inline-block mb-6">
+                            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-500 to-cyan-700 flex items-center justify-center mx-auto relative z-10">
+                                <span class="font-display text-3xl font-bold">1</span>
+                            </div>
+                            <div class="absolute inset-0 w-24 h-24 rounded-full bg-cyan-500/30 blur-xl"></div>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3">Laad Op</h3>
+                        <p class="text-gray-400 text-sm">Sluit aan op USB-C en laad volledig op in slechts 3 uur. Genoeg voor meerdere schoonmaakbeurten.</p>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="relative text-center step-item opacity-0">
+                        <div class="relative inline-block mb-6">
+                            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center mx-auto relative z-10">
+                                <span class="font-display text-3xl font-bold">2</span>
+                            </div>
+                            <div class="absolute inset-0 w-24 h-24 rounded-full bg-purple-500/30 blur-xl"></div>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3">Kies Opzetstuk</h3>
+                        <p class="text-gray-400 text-sm">Selecteer het juiste opzetstuk voor elke taak: borstel voor tapijt, spleet voor hoekjes.</p>
+                    </div>
+                    
+                    <!-- Step 3 -->
+                    <div class="relative text-center step-item opacity-0">
+                        <div class="relative inline-block mb-6">
+                            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-pink-500 to-pink-700 flex items-center justify-center mx-auto relative z-10">
+                                <span class="font-display text-3xl font-bold">3</span>
+                            </div>
+                            <div class="absolute inset-0 w-24 h-24 rounded-full bg-pink-500/30 blur-xl"></div>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-3">Maak Schoon</h3>
+                        <p class="text-gray-400 text-sm">Druk op de knop en ervaar de krachtige 15.000Pa zuigkracht. Je auto is binnen minuten schoon.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Section -->
+    <section class="py-32 relative" id="video">
+        <div class="w-full px-6 lg:px-12">
+            <div class="relative max-w-5xl mx-auto">
+                <div class="relative rounded-3xl overflow-hidden aspect-video video-container opacity-0">
+                    <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&h=675&fit=crop" alt="Video Thumbnail" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <button class="magnetic-btn w-20 h-20 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center hover:scale-110 transition-transform play-btn">
+                            <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Decorative Elements -->
+                <div class="absolute -top-4 -left-4 w-24 h-24 border border-cyan-500/30 rounded-2xl"></div>
+                <div class="absolute -bottom-4 -right-4 w-24 h-24 border border-purple-500/30 rounded-2xl"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="py-32 relative overflow-hidden" id="reviews">
+        <div class="w-full px-6 lg:px-12">
+            <div class="text-center mb-20">
+                <span class="inline-block px-4 py-2 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-sm mb-4 reviews-label opacity-0">Reviews</span>
+                <h2 class="font-display text-4xl lg:text-6xl font-bold mb-6 reviews-title opacity-0">Wat Onze Klanten Zeggen</h2>
+                <div class="flex items-center justify-center gap-2 reviews-rating opacity-0">
+                    <div class="flex">
+                        <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                    <span class="font-display font-bold text-xl">4.9/5</span>
+                    <span class="text-gray-500">(2.847 reviews)</span>
+                </div>
+            </div>
+            
+            <!-- Reviews Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Review 1 -->
+                <div class="glass-card p-6 review-card opacity-0">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="Reviewer" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <div class="font-semibold">Mark de Vries</div>
+                            <div class="flex">
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"Ongelooflijk hoeveel kracht er in zo'n klein apparaat zit. Mijn auto is nog nooit zo schoon geweest! De batterij gaat echt lang mee."</p>
+                </div>
+                
+                <!-- Review 2 -->
+                <div class="glass-card p-6 review-card opacity-0">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face" alt="Reviewer" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <div class="font-semibold">Lisa van den Berg</div>
+                            <div class="flex">
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"Als moeder van drie kinderen is mijn auto constant een zooitje. Deze stofzuiger redt me elke keer weer. Zo handig en compact!"</p>
+                </div>
+                
+                <!-- Review 3 -->
+                <div class="glass-card p-6 review-card opacity-0">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face" alt="Reviewer" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <div class="font-semibold">Thomas Jansen</div>
+                            <div class="flex">
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"Professionele kwaliteit voor een fractie van de prijs. Ik gebruik hem ook voor mijn werk als autoverkoper. Klanten zijn altijd onder de indruk."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-32 relative" id="faq">
+        <div class="w-full px-6 lg:px-12">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="inline-block px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-sm mb-4 faq-label opacity-0">FAQ</span>
+                    <h2 class="font-display text-4xl lg:text-5xl font-bold mb-6 faq-title opacity-0">Veelgestelde Vragen</h2>
+                </div>
+                
+                <!-- Accordion -->
+                <div class="space-y-4">
+                    <div class="glass-card faq-item opacity-0">
+                        <button class="accordion-trigger w-full px-6 py-5 flex items-center justify-between text-left">
+                            <span class="font-semibold">Hoe lang gaat de batterij mee?</span>
+                            <svg class="w-5 h-5 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <p class="text-gray-400 pb-5">De VacuPro Mini heeft een krachtige lithium-ion batterij die tot 45 minuten meegaat bij normaal gebruik. Dit is genoeg voor 3-4 complete auto schoonmaakbeurten. Opladen duurt slechts 3 uur via USB-C.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card faq-item opacity-0">
+                        <button class="accordion-trigger w-full px-6 py-5 flex items-center justify-between text-left">
+                            <span class="font-semibold">Kan ik de filter wassen?</span>
+                            <svg class="w-5 h-5 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <p class="text-gray-400 pb-5">Ja, absoluut! De HEPA-filter is volledig uitwasbaar en herbruikbaar. We raden aan om de filter elke 2-3 weken uit te spoelen onder de kraan en 24 uur te laten drogen voor optimale prestaties.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card faq-item opacity-0">
+                        <button class="accordion-trigger w-full px-6 py-5 flex items-center justify-between text-left">
+                            <span class="font-semibold">Is hij geschikt voor natte vlekken?</span>
+                            <svg class="w-5 h-5 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <p class="text-gray-400 pb-5">Ja, de VacuPro Mini is ontworpen voor zowel droog als nat gebruik. De waterdichte constructie en speciale vloeistofafscheider maken het veilig om kleine vloeistofmorsels op te zuigen.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card faq-item opacity-0">
+                        <button class="accordion-trigger w-full px-6 py-5 flex items-center justify-between text-left">
+                            <span class="font-semibold">Wat zit er in de doos?</span>
+                            <svg class="w-5 h-5 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <p class="text-gray-400 pb-5">In de doos vind je: VacuPro Mini stofzuiger, USB-C oplaadkabel, borstelopzetstuk, spleetzuigmond, verlengbuis, HEPA-filter (extra), en een draagtas.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card faq-item opacity-0">
+                        <button class="accordion-trigger w-full px-6 py-5 flex items-center justify-between text-left">
+                            <span class="font-semibold">Wat is de garantie?</span>
+                            <svg class="w-5 h-5 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <p class="text-gray-400 pb-5">We bieden 2 jaar volledige garantie op alle fabricagefouten. Daarnaast heb je 30 dagen bedenktijd - niet tevreden? Geld terug, geen vragen gesteld.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Section -->
+    <section class="py-32 relative overflow-hidden" id="order">
+        <!-- Background Effects -->
+        <div class="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-purple-500/5 to-pink-500/5"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-cyan-500/10 to-purple-600/10 rounded-full blur-[150px]"></div>
+        
+        <div class="w-full px-6 lg:px-12 relative z-10">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="inline-block px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500/20 to-purple-600/20 border border-cyan-500/30 text-cyan-400 text-sm mb-4 order-label opacity-0">Speciale Aanbieding</span>
+                    <h2 class="font-display text-4xl lg:text-6xl font-bold mb-6 order-title opacity-0">Bestel Nu Je<br><span class="gradient-text">VacuPro Mini</span></h2>
+                    <p class="text-gray-400 text-lg order-desc opacity-0">Gratis verzending | 30 dagen bedenktijd | 2 jaar garantie</p>
+                </div>
+                
+                <!-- Pricing Cards -->
+                <div class="grid md:grid-cols-2 gap-8 mb-12">
+                    <!-- Single -->
+                    <div class="glass-card p-8 order-card opacity-0">
+                        <div class="text-center mb-6">
+                            <h3 class="font-display text-xl font-semibold mb-2">1x VacuPro Mini</h3>
+                            <div class="flex items-center justify-center gap-2">
+                                <span class="text-gray-500 line-through">€79,99</span>
+                                <span class="font-display text-4xl font-bold gradient-text">€49,99</span>
+                            </div>
+                            <span class="text-sm text-gray-500">Je bespaart €30</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center gap-3 text-sm">
+                                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                1x VacuPro Mini
+                            </li>
+                            <li class="flex items-center gap-3 text-sm">
+                                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Alle opzetstukken
+                            </li>
+                            <li class="flex items-center gap-3 text-sm">
+                                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Gratis verzending
+                            </li>
+                        </ul>
+                        <button class="magnetic-btn w-full py-4 bg-white/10 border border-white/20 rounded-full font-semibold hover:bg-white/20 transition-colors order-btn" data-product="single">
+                            Bestel 1x - €49,99
+                        </button>
+                    </div>
+                    
+                    <!-- Bundle (Popular) -->
+                    <div class="glass-card p-8 relative order-card opacity-0 border-cyan-500/50">
+                        <!-- Popular Badge -->
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full text-sm font-semibold">
+                            Meest Populair
+                        </div>
+                        
+                        <div class="text-center mb-6">
+                            <h3 class="font-display text-xl font-semibold mb-2">2x VacuPro Mini</h3>
+                            <div class="flex items-center justify-center gap-2">
+                                <span class="text-gray-500 line-through">€159,98</span>
+                                <span class="font-display text-4xl font-bold gradient-text">€79,99</span>
+                            </div>
+                            <span class="text-sm text-gray-500">Je bespaart €80</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center gap-3 text-sm">
+                                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                2x VacuPro Mini
+                            </li>
+                            <li class="flex items-center gap-3 text-sm">
+                                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Alle opzetstukken (2x)
+                            </li>
+                            <li class="flex items-center gap-3 text-sm">
+                                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Gratis verzending
+                            </li>
+                            <li class="flex items-center gap-3 text-sm">
+                                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Extra filters (4x)
+                            </li>
+                        </ul>
+                        <button class="magnetic-btn btn-shine relative w-full py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full font-semibold hover:scale-105 transition-transform order-btn" data-product="bundle">
+                            Bestel 2x - €79,99
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Trust Badges -->
+                <div class="flex flex-wrap justify-center gap-8 trust-badges opacity-0">
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span class="text-sm">Veilig Betalen</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span class="text-sm">Voor 23:00 besteld, morgen in huis</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                        <span class="text-sm">iDEAL, Creditcard, PayPal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 border-t border-white/5">
+        <div class="w-full px-6 lg:px-12">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <div class="font-display text-2xl font-bold gradient-text mb-4">VacuPro Mini</div>
+                    <p class="text-gray-400 text-sm mb-4">De toekomst van auto reiniging. Compact, krachtig, draadloos.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#features" class="text-gray-400 text-sm hover:text-white transition-colors">Features</a></li>
+                        <li><a href="#specs" class="text-gray-400 text-sm hover:text-white transition-colors">Specificaties</a></li>
+                        <li><a href="#" class="text-gray-400 text-sm hover:text-white transition-colors">Accessoires</a></li>
+                        <li><a href="#" class="text-gray-400 text-sm hover:text-white transition-colors">Garantie</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Klantenservice</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 text-sm hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="#faq" class="text-gray-400 text-sm hover:text-white transition-colors">FAQ</a></li>
+                        <li><a href="#" class="text-gray-400 text-sm hover:text-white transition-colors">Verzending</a></li>
+                        <li><a href="#" class="text-gray-400 text-sm hover:text-white transition-colors">Retouren</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2">
+                        <li class="text-gray-400 text-sm">info@vacupromini.nl</li>
+                        <li class="text-gray-400 text-sm">+31 (0)20 123 4567</li>
+                        <li class="text-gray-400 text-sm">Amsterdam, Nederland</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">&copy; 2025 VacuPro Mini. Alle rechten voorbehouden.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-gray-500 text-sm hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-gray-500 text-sm hover:text-white transition-colors">Algemene Voorwaarden</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Order Modal -->
+    <div class="fixed inset-0 bg-black/80 backdrop-blur-xl z-50 hidden items-center justify-center" id="orderModal">
+        <div class="glass-card p-8 max-w-md w-full mx-4 relative">
+            <button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" id="closeModal">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <h3 class="font-display text-2xl font-bold mb-4">Bestelling Plaatsen</h3>
+            <p class="text-gray-400 mb-6">Je wordt doorgestuurd naar onze beveiligde betaalpagina.</p>
+            <div class="space-y-4">
+                <input type="email" placeholder="E-mailadres" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-colors">
+                <button class="magnetic-btn w-full py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full font-semibold hover:scale-105 transition-transform">
+                    Doorgaan naar Betaling
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Register GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Loading Screen
+        window.addEventListener('load', () => {
+            const loadingProgress = document.getElementById('loadingProgress');
+            const loadingScreen = document.getElementById('loadingScreen');
+            
+            gsap.to(loadingProgress, {
+                width: '100%',
+                duration: 1.5,
+                ease: 'power2.inOut',
+                onComplete: () => {
+                    gsap.to(loadingScreen, {
+                        opacity: 0,
+                        duration: 0.5,
+                        onComplete: () => {
+                            loadingScreen.style.display = 'none';
+                            initAnimations();
+                        }
+                    });
+                }
+            });
+        });
+
+        // Initialize All Animations
+        function initAnimations() {
+            // Hero Animations
+            gsap.to('.hero-badge', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.hero-title', { y: 0, duration: 1, stagger: 0.1, ease: 'power3.out', delay: 0.3 });
+            gsap.to('.hero-desc', { opacity: 1, y: 0, duration: 0.8, delay: 0.6 });
+            gsap.to('.hero-buttons', { opacity: 1, y: 0, duration: 0.8, delay: 0.8 });
+            gsap.to('.hero-stats', { opacity: 1, y: 0, duration: 0.8, delay: 1 });
+            gsap.to('.hero-product', { opacity: 1, scale: 1, duration: 1.2, ease: 'back.out(1.7)', delay: 0.4 });
+            gsap.to('.scroll-indicator', { opacity: 1, duration: 0.8, delay: 1.2 });
+
+            // Navigation Show on Scroll
+            ScrollTrigger.create({
+                start: 'top -100',
+                onUpdate: (self) => {
+                    const nav = document.getElementById('mainNav');
+                    if (self.direction === 1 && self.scroll() > 100) {
+                        nav.classList.remove('nav-hidden');
+                        nav.classList.add('nav-visible');
+                    } else if (self.scroll() < 100) {
+                        nav.classList.add('nav-hidden');
+                        nav.classList.remove('nav-visible');
+                    }
+                }
+            });
+
+            // Features Section
+            gsap.to('.feature-label', {
+                scrollTrigger: { trigger: '.feature-label', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6
+            });
+            gsap.to('.feature-title', {
+                scrollTrigger: { trigger: '.feature-title', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.1
+            });
+            gsap.to('.feature-desc', {
+                scrollTrigger: { trigger: '.feature-desc', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.2
+            });
+            gsap.to('.feature-card', {
+                scrollTrigger: { trigger: '.feature-card', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, stagger: 0.1
+            });
+
+            // Specs Section
+            gsap.to('.specs-image', {
+                scrollTrigger: { trigger: '.specs-image', start: 'top 80%' },
+                opacity: 1, x: 0, duration: 0.8
+            });
+            gsap.to('.specs-label', {
+                scrollTrigger: { trigger: '.specs-label', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6
+            });
+            gsap.to('.specs-title', {
+                scrollTrigger: { trigger: '.specs-title', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.1
+            });
+            
+            // Spec Bars Animation
+            document.querySelectorAll('.spec-bar').forEach((bar, index) => {
+                gsap.to(bar, {
+                    scrollTrigger: { trigger: bar, start: 'top 85%' },
+                    width: bar.dataset.width,
+                    duration: 1.2,
+                    delay: index * 0.1,
+                    ease: 'power2.out'
+                });
+            });
+
+            document.querySelectorAll('.spec-item').forEach((item, index) => {
+                gsap.to(item, {
+                    scrollTrigger: { trigger: item, start: 'top 85%' },
+                    opacity: 1, y: 0, duration: 0.6, delay: index * 0.1
+                });
+            });
+
+            // Progress Rings
+            document.querySelectorAll('.progress-ring-item').forEach((item, index) => {
+                gsap.to(item, {
+                    scrollTrigger: { trigger: item, start: 'top 85%' },
+                    opacity: 1, scale: 1, duration: 0.6, delay: index * 0.15
+                });
+            });
+
+            document.querySelectorAll('.progress-ring-circle').forEach((circle) => {
+                gsap.to(circle, {
+                    scrollTrigger: { trigger: circle, start: 'top 85%' },
+                    strokeDashoffset: circle.parentElement.querySelector('text')?.textContent === '98%' ? 3.27 : 
+                                     circle.parentElement.querySelector('text')?.textContent === '99%' ? 1.63 : 0,
+                    duration: 1.5,
+                    ease: 'power2.out'
+                });
+            });
+
+            // How It Works
+            gsap.to('.hiw-label', {
+                scrollTrigger: { trigger: '.hiw-label', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6
+            });
+            gsap.to('.hiw-title', {
+                scrollTrigger: { trigger: '.hiw-title', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.1
+            });
+            gsap.to('.hiw-desc', {
+                scrollTrigger: { trigger: '.hiw-desc', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.2
+            });
+            gsap.to('.step-item', {
+                scrollTrigger: { trigger: '.step-item', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, stagger: 0.2
+            });
+
+            // Video Section
+            gsap.to('.video-container', {
+                scrollTrigger: { trigger: '.video-container', start: 'top 80%' },
+                opacity: 1, scale: 1, duration: 0.8
+            });
+
+            // Reviews
+            gsap.to('.reviews-label', {
+                scrollTrigger: { trigger: '.reviews-label', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6
+            });
+            gsap.to('.reviews-title', {
+                scrollTrigger: { trigger: '.reviews-title', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.1
+            });
+            gsap.to('.reviews-rating', {
+                scrollTrigger: { trigger: '.reviews-rating', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.2
+            });
+            gsap.to('.review-card', {
+                scrollTrigger: { trigger: '.review-card', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, stagger: 0.15
+            });
+
+            // FAQ
+            gsap.to('.faq-label', {
+                scrollTrigger: { trigger: '.faq-label', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6
+            });
+            gsap.to('.faq-title', {
+                scrollTrigger: { trigger: '.faq-title', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.1
+            });
+            gsap.to('.faq-item', {
+                scrollTrigger: { trigger: '.faq-item', start: 'top 85%' },
+                opacity: 1, y: 0, duration: 0.6, stagger: 0.1
+            });
+
+            // Order Section
+            gsap.to('.order-label', {
+                scrollTrigger: { trigger: '.order-label', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6
+            });
+            gsap.to('.order-title', {
+                scrollTrigger: { trigger: '.order-title', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.1
+            });
+            gsap.to('.order-desc', {
+                scrollTrigger: { trigger: '.order-desc', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.2
+            });
+            gsap.to('.order-card', {
+                scrollTrigger: { trigger: '.order-card', start: 'top 80%' },
+                opacity: 1, y: 0, duration: 0.6, stagger: 0.15
+            });
+            gsap.to('.trust-badges', {
+                scrollTrigger: { trigger: '.trust-badges', start: 'top 90%' },
+                opacity: 1, y: 0, duration: 0.6, delay: 0.3
+            });
+        }
+
+        // Particle System
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouseX = 0;
+        let mouseY = 0;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                // Mouse interaction
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < 100) {
+                    const force = (100 - distance) / 100;
+                    this.x -= dx * force * 0.02;
+                    this.y -= dy * force * 0.02;
+                }
+                
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 212, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // Create particles
+        for (let i = 0; i < 50; i++) {
+            particles.push(new Particle());
+        }
+
+        // Animation loop
+        let frameCount = 0;
+        function animateParticles() {
+            frameCount++;
+            if (frameCount % 2 === 0) { // Render every 2nd frame for performance
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach((particle, i) => {
+                    if (i % 2 === 0) { // Update every 2nd particle each frame
+                        particle.update();
+                    }
+                    particle.draw();
+                });
+                
+                // Draw connections
+                particles.forEach((p1, i) => {
+                    if (i % 3 !== 0) return; // Skip some connections
+                    particles.slice(i + 1).forEach((p2, j) => {
+                        if (j % 3 !== 0) return;
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(0, 212, 255, ${0.1 * (1 - distance / 150)})`;
+                            ctx.stroke();
+                        }
+                    });
+                });
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // Mouse tracking
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Cursor follower
+            const cursor = document.getElementById('cursorFollower');
+            if (cursor) {
+                cursor.style.transform = `translate(${e.clientX - 10}px, ${e.clientY - 10}px)`;
+            }
+        });
+
+        // Cursor hover effect
+        document.querySelectorAll('a, button, .feature-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                document.getElementById('cursorFollower')?.classList.add('hover');
+            });
+            el.addEventListener('mouseleave', () => {
+                document.getElementById('cursorFollower')?.classList.remove('hover');
+            });
+        });
+
+        // Mobile Menu
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        hamburger?.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        // Accordion
+        document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const content = trigger.nextElementSibling;
+                const icon = trigger.querySelector('.accordion-icon');
+                
+                document.querySelectorAll('.accordion-content').forEach(c => {
+                    if (c !== content) c.classList.remove('active');
+                });
+                document.querySelectorAll('.accordion-icon').forEach(i => {
+                    if (i !== icon) i.style.transform = 'rotate(0deg)';
+                });
+                
+                content.classList.toggle('active');
+                icon.style.transform = content.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+            });
+        });
+
+        // 3D Tilt Effect for Cards
+        document.querySelectorAll('[data-tilt]').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px) scale(1.02)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+            });
+        });
+
+        // Order Modal
+        const orderModal = document.getElementById('orderModal');
+        const closeModal = document.getElementById('closeModal');
+        
+        document.querySelectorAll('.order-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                orderModal.classList.remove('hidden');
+                orderModal.classList.add('flex');
+            });
+        });
+        
+        closeModal?.addEventListener('click', () => {
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+        });
+        
+        orderModal?.addEventListener('click', (e) => {
+            if (e.target === orderModal) {
+                orderModal.classList.add('hidden');
+                orderModal.classList.remove('flex');
+            }
+        });
+
+        // Magnetic Button Effect
+        document.querySelectorAll('.magnetic-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // Suction Particles Effect
+        function createSuctionParticle() {
+            const container = document.getElementById('suctionParticles');
+            if (!container) return;
+            
+            const particle = document.createElement('div');
+            particle.className = 'suction-particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            container.appendChild(particle);
+            
+            gsap.to(particle, {
+                x: (Math.random() - 0.5) * 100,
+                y: (Math.random() - 0.5) * 100,
+                opacity: 0,
+                duration: 2,
+                onComplete: () => particle.remove()
+            });
+        }
+        
+        setInterval(createSuctionParticle, 200);
+
+        // Smooth Scroll for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
